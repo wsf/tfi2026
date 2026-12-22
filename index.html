@@ -374,7 +374,8 @@ bloques de comentario alrededor. El JSON tiene que ser válido y poder guardarse
 
 1. **Un solo objeto JSON.** Nada de texto alrededor.
 2. **Todas las claves del esquema tienen que estar**, aunque el valor sea `null`, `false`, `[]` o `0`.
-3. **Los `id`** de los hallazgos son correlativos por artefacto: `H-01`, `H-02`…
+3. **Los `id`** de los hallazgos son correlativos **en todo el documento** y no se repiten:
+   `H-01`, `H-02`… Lo mismo para los `CR-` de los criterios y los `F-` de los fragmentos.
 4. **Los `puntaje`** van de 0 a 100, enteros. El `puntaje_total` es el promedio ponderado:
    dominio 20 %, robustez 20 %, clases 20 %, arquitectura 20 %, código y trazabilidad 10 %,
    criterios del equipo 10 %.
@@ -910,7 +911,8 @@ bloques de comentario alrededor. El JSON tiene que ser válido y poder guardarse
 <ol>
 <li><strong>Un solo objeto JSON.</strong> Nada de texto alrededor.</li>
 <li><strong>Todas las claves del esquema tienen que estar</strong>, aunque el valor sea <code>null</code>, <code>false</code>, <code>[]</code> o <code>0</code>.</li>
-<li><strong>Los <code>id</code></strong> de los hallazgos son correlativos por artefacto: <code>H-01</code>, <code>H-02</code>…</li>
+<li><strong>Los <code>id</code></strong> de los hallazgos son correlativos <strong>en todo el documento</strong> y no se repiten:
+   <code>H-01</code>, <code>H-02</code>… Lo mismo para los <code>CR-</code> de los criterios y los <code>F-</code> de los fragmentos.</li>
 <li><strong>Los <code>puntaje</code></strong> van de 0 a 100, enteros. El <code>puntaje_total</code> es el promedio ponderado:
    dominio 20 %, robustez 20 %, clases 20 %, arquitectura 20 %, código y trazabilidad 10 %,
    criterios del equipo 10 %.</li>
