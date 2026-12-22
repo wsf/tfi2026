@@ -1,0 +1,235 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "evaluacion-diagramas-tfi.schema.json",
+  "title": "Evaluación de diagramas · Trabajo Final de Ingeniería (UAI)",
+  "description": "Esquema del archivo JSON que devuelve el LLM al analizar el PDF del trabajo final. Acompaña al spec de prompt (SPEC-prompt-evaluacion-diagramas-TFI.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "esquema", "version", "metadatos", "resumen", "criterios_del_equipo",
+    "artefactos", "trazabilidad", "recomendaciones", "preguntas_para_la_defensa",
+    "autoevaluacion_del_analisis"
+  ],
+  "properties": {
+    "esquema": { "const": "trabajo-final-ingenieria/evaluacion-diagramas" },
+    "version": { "const": "1.0" },
+    "metadatos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materia", "institucion", "alumno", "trabajo", "archivo_analizado", "modelo", "fecha_analisis"],
+      "properties": {
+        "materia": { "type": "string", "minLength": 1 },
+        "institucion": { "type": "string", "minLength": 1 },
+        "alumno": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nombre", "legajo", "comision"],
+          "properties": {
+            "nombre": { "type": "string", "minLength": 1 },
+            "legajo": { "type": "string", "minLength": 1 },
+            "comision": { "type": "string" }
+          }
+        },
+        "trabajo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["titulo", "fecha_entrega"],
+          "properties": {
+            "titulo": { "type": "string", "minLength": 1 },
+            "fecha_entrega": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        },
+        "archivo_analizado": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nombre", "paginas"],
+          "properties": {
+            "nombre": { "type": "string", "minLength": 1 },
+            "paginas": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "modelo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nombre", "version"],
+          "properties": {
+            "nombre": { "type": "string", "minLength": 1 },
+            "version": { "type": "string" }
+          }
+        },
+        "fecha_analisis": { "type": "string", "minLength": 10 }
+      }
+    },
+    "resumen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["puntaje_total", "nivel", "veredicto", "principales_fortalezas", "principales_problemas"],
+      "properties": {
+        "puntaje_total": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "nivel": { "enum": ["insuficiente", "regular", "bueno", "muy_bueno", "excelente"] },
+        "veredicto": { "type": "string", "minLength": 1 },
+        "principales_fortalezas": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "principales_problemas": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "criterios_del_equipo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declarados", "cobertura", "calidad_global", "se_aplican_al_propio_trabajo", "comentario"],
+      "properties": {
+        "declarados": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "artefacto", "texto", "observado_en", "evaluacion"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^CR-\\d{2,}$" },
+              "artefacto": { "enum": ["dominio", "robustez", "clases", "arquitectura", "codigo"] },
+              "texto": { "type": "string", "minLength": 1 },
+              "observado_en": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["pagina"],
+                "properties": { "pagina": { "type": "integer", "minimum": 1 } }
+              },
+              "evaluacion": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["observable", "especifico", "verificable", "anclaje", "comentario"],
+                "properties": {
+                  "observable": { "type": "boolean" },
+                  "especifico": { "type": "boolean" },
+                  "verificable": { "type": "boolean" },
+                  "anclaje": { "enum": ["ICONIX", "Parnas", "Clements", "ISW", "ninguno"] },
+                  "comentario": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "cobertura": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["artefactos_con_criterios", "artefactos_totales", "comentario"],
+          "properties": {
+            "artefactos_con_criterios": { "type": "integer", "minimum": 0, "maximum": 5 },
+            "artefactos_totales": { "const": 5 },
+            "comentario": { "type": "string" }
+          }
+        },
+        "calidad_global": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "se_aplican_al_propio_trabajo": { "type": "boolean" },
+        "comentario": { "type": "string" }
+      }
+    },
+    "artefactos": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo", "presente", "ubicacion", "legibilidad", "puntaje", "veredicto", "cumple", "hallazgos", "aspectos_correctos"],
+        "properties": {
+          "tipo": { "enum": ["diagrama_dominio", "diagrama_robustez", "diagrama_clase", "diagrama_arquitectura", "fragmentos_codigo"] },
+          "presente": { "type": "boolean" },
+          "ubicacion": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pagina", "figura"],
+            "properties": {
+              "pagina": { "type": ["integer", "null"], "minimum": 1 },
+              "figura": { "type": "string" }
+            }
+          },
+          "legibilidad": { "enum": ["alta", "media", "baja"] },
+          "puntaje": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "veredicto": { "type": "string" },
+          "cumple": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["iconix", "parnas", "clements", "isw"],
+            "properties": {
+              "iconix": { "type": "boolean" },
+              "parnas": { "type": "boolean" },
+              "clements": { "type": "boolean" },
+              "isw": { "type": "boolean" }
+            }
+          },
+          "hallazgos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "severidad", "principio", "descripcion", "evidencia", "pagina", "como_se_corrige"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^H-\\d{2,}$" },
+                "severidad": { "enum": ["critica", "mayor", "menor", "observacion"] },
+                "principio": { "type": "string", "minLength": 1 },
+                "descripcion": { "type": "string", "minLength": 1 },
+                "evidencia": { "type": "string", "minLength": 1 },
+                "pagina": { "type": ["integer", "null"], "minimum": 1 },
+                "como_se_corrige": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "aspectos_correctos": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "trazabilidad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fragmentos", "fragmentos_esperados", "fragmentos_presentes", "comentario"],
+      "properties": {
+        "fragmentos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "pagina", "elemento_declarado", "elemento_existe_en_diagrama", "nombres_coinciden", "responsabilidad_coincide", "comentario"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^F-\\d{2,}$" },
+              "pagina": { "type": ["integer", "null"], "minimum": 1 },
+              "elemento_declarado": { "type": "string", "minLength": 1 },
+              "elemento_existe_en_diagrama": { "type": "boolean" },
+              "nombres_coinciden": { "type": "boolean" },
+              "responsabilidad_coincide": { "type": "boolean" },
+              "comentario": { "type": "string" }
+            }
+          }
+        },
+        "fragmentos_esperados": { "const": 5 },
+        "fragmentos_presentes": { "type": "integer", "minimum": 0 },
+        "comentario": { "type": "string" }
+      }
+    },
+    "recomendaciones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["prioridad", "artefacto", "accion", "por_que"],
+        "properties": {
+          "prioridad": { "enum": ["alta", "media", "baja"] },
+          "artefacto": { "type": "string", "minLength": 1 },
+          "accion": { "type": "string", "minLength": 1 },
+          "por_que": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "preguntas_para_la_defensa": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "autoevaluacion_del_analisis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artefactos_no_evaluados", "supuestos", "confianza"],
+      "properties": {
+        "artefactos_no_evaluados": { "type": "array", "items": { "type": "string" } },
+        "supuestos": { "type": "array", "items": { "type": "string" } },
+        "confianza": { "enum": ["alta", "media", "baja"] }
+      }
+    }
+  }
+}
